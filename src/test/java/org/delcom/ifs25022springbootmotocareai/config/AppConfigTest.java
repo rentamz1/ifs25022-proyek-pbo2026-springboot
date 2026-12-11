@@ -57,7 +57,8 @@ class AppConfigTest {
     @Test
     void cachesStaticFiles() throws Exception {
         var filter = new AppConfig().staticCacheFilter();
-        for (String path : new String[]{"/VAADIN/build/a", "/VAADIN/static/a", "/icons/a", "/images/a", "/"}) {
+        for (String path : new String[]{"/VAADIN/build/a", "/VAADIN/static/a", "/icons/a", "/images/a",
+                "/manifest.webmanifest", "/"}) {
             var response = new MockHttpServletResponse();
             filter.doFilter(new MockHttpServletRequest("GET", path), response, (req, res) -> {
                 var http = (HttpServletResponse) res;
@@ -66,10 +67,14 @@ class AppConfigTest {
                 http.setHeader("X-Test", "1");
                 http.addHeader("X-Test", "2");
             });
-            boolean cached = !"/".equals(path);
-            assertEquals(cached ? "public, max-age=31536000" + (path.startsWith("/VAADIN/") ? ", immutable" : "")
-                    : "max-age=3600", response.getHeader("Cache-Control"));
-            assertEquals(cached ? 1 : 2, response.getHeaders("Cache-Control").size());
+            String expected = switch (path) {
+                case "/VAADIN/build/a", "/VAADIN/static/a" -> "public, max-age=31536000, immutable";
+                case "/icons/a", "/images/a" -> "public, max-age=31536000";
+                case "/manifest.webmanifest" -> "public, max-age=86400";
+                default -> "max-age=3600";
+            };
+            assertEquals(expected, response.getHeader("Cache-Control"));
+            assertEquals("/".equals(path) ? 2 : 1, response.getHeaders("Cache-Control").size());
             assertEquals(2, response.getHeaders("X-Test").size());
         }
     }

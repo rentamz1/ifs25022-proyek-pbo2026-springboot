@@ -303,6 +303,13 @@ vaadin-progress-bar::part(bar) { background: #DBEAFE; }
 vaadin-progress-bar::part(value) { background: linear-gradient(90deg, #2563EB, #0EA5E9); box-shadow: 0 0 12px rgba(37, 99, 235, 0.45); }
 vaadin-connection-indicator { --lumo-primary-color: #2563EB; }
 vaadin-connection-indicator::part(loading) { background: linear-gradient(90deg, #2563EB, #0EA5E9); box-shadow: 0 0 12px rgba(37, 99, 235, 0.45); }
+vaadin-connection-indicator > .v-loading-indicator { width: 100% !important; transform-origin: left center; }
+vaadin-connection-indicator > .v-loading-indicator.first { animation: mc-progress-start 1000ms 200ms both !important; }
+vaadin-connection-indicator > .v-loading-indicator.second { animation: mc-progress-delay 3.8s 0s ease-out both !important; }
+vaadin-connection-indicator > .v-loading-indicator.third { animation: mc-progress-wait 5s 0s ease-out both, v-progress-wait-pulse 1s 0s infinite both !important; }
+@keyframes mc-progress-start { from { transform: scaleX(0); } to { transform: scaleX(0.5); } }
+@keyframes mc-progress-delay { from { transform: scaleX(0.5); } to { transform: scaleX(0.9); } }
+@keyframes mc-progress-wait { from { transform: scaleX(0.9); } to { transform: scaleX(0.96); } }
 
 @media (max-width: 980px) {
   .mc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

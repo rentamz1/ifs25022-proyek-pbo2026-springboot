@@ -215,6 +215,9 @@ public class AppConfig {
         if (path.startsWith("/icons/") || path.startsWith("/images/")) {
             return "public, max-age=31536000";
         }
+        if ("/manifest.webmanifest".equals(path)) {
+            return "public, max-age=86400";
+        }
         return null;
     }
 }

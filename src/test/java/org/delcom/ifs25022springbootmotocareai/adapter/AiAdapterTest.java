@@ -73,8 +73,13 @@ class AiAdapterTest {
     @Test
     void reportsMissingAiConfigurationBeforeMakingRequest() {
         for (OpenAiClient unconfigured : List.of(
+                new OpenAiClient(http, null, "k", "m"),
                 new OpenAiClient(http, "http://ai.test", "", "m"),
-                new OpenAiClient(http, "http://ai.test", "k", "your-model"))) {
+                new OpenAiClient(http, "http://ai.test", "k", " "),
+                new OpenAiClient(http, "http://ai.test", "your-api-key", "m"),
+                new OpenAiClient(http, "http://ai.test", "ISI_API_KEY_ANDA", "m"),
+                new OpenAiClient(http, "http://ai.test", "k", "your-model"),
+                new OpenAiClient(http, "http://ai.test", "k", "isi_nama_model"))) {
             DomainException error = assertThrows(DomainException.class,
                     () -> unconfigured.completeJson("s", "u"));
             assertTrue(error.getMessage().contains("OPENAI_KEY"));

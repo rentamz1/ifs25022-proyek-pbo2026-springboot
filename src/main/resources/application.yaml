@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: ifs25022-proyek-pbo2026-springboot-motocare
+  datasource:
+    url: "jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:proyek_pbo2026_motocare}"
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      mode: never
+
+server:
+  port: ${APP_PORT:${PORT:8080}}
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: MOTOCARESESSION
+        http-only: true
+
+app:
+  root-username: ${ROOT_USERNAME:admin}
+  root-password: ${ROOT_PASSWORD:admin}
+  upload-dir: ${UPLOAD_DIR:uploads}
+  openai:
+    endpoint: ${OPENAI_ENDPOINT:https://delcom.org/api/v1}
+    key: ${OPENAI_KEY:your-api-key}
+    model: ${OPENAI_MODEL:your-model}
+
+vaadin:
+  launch-browser: false

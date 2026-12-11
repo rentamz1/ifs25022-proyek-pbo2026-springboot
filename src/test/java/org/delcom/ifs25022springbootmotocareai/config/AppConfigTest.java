@@ -4,11 +4,11 @@ import static org.delcom.ifs25022springbootmotocareai.TestData.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.DefaultApplicationArguments;
-import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -59,8 +59,18 @@ class AppConfigTest {
         var filter = new AppConfig().staticCacheFilter();
         for (String path : new String[]{"/VAADIN/build/a", "/VAADIN/static/a", "/icons/a", "/images/a", "/"}) {
             var response = new MockHttpServletResponse();
-            filter.doFilter(new MockHttpServletRequest("GET", path), response, new MockFilterChain());
-            assertEquals(!"/".equals(path), response.containsHeader("Cache-Control"));
+            filter.doFilter(new MockHttpServletRequest("GET", path), response, (req, res) -> {
+                var http = (HttpServletResponse) res;
+                http.setHeader("Cache-Control", "max-age=3600");
+                http.addHeader("Cache-Control", "no-store");
+                http.setHeader("X-Test", "1");
+                http.addHeader("X-Test", "2");
+            });
+            boolean cached = !"/".equals(path);
+            assertEquals(cached ? "public, max-age=31536000" + (path.startsWith("/VAADIN/") ? ", immutable" : "")
+                    : "max-age=3600", response.getHeader("Cache-Control"));
+            assertEquals(cached ? 1 : 2, response.getHeaders("Cache-Control").size());
+            assertEquals(2, response.getHeaders("X-Test").size());
         }
     }
 }

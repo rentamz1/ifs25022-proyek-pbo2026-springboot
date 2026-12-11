@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.time.Clock;
@@ -182,14 +183,38 @@ public class AppConfig {
             protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                             FilterChain chain) throws ServletException, IOException {
                 String path = request.getRequestURI().substring(request.getContextPath().length());
-                if (path.startsWith("/VAADIN/build/")) {
-                    response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-                } else if (path.startsWith("/VAADIN/static/") || path.startsWith("/icons/")
-                        || path.startsWith("/images/")) {
-                    response.setHeader("Cache-Control", "public, max-age=86400");
+                String cacheControl = cachePolicyFor(path);
+                if (cacheControl == null) {
+                    chain.doFilter(request, response);
+                    return;
                 }
-                chain.doFilter(request, response);
+                response.setHeader("Cache-Control", cacheControl);
+                chain.doFilter(request, new HttpServletResponseWrapper(response) {
+                    @Override
+                    public void setHeader(String name, String value) {
+                        if (!"Cache-Control".equalsIgnoreCase(name)) {
+                            super.setHeader(name, value);
+                        }
+                    }
+
+                    @Override
+                    public void addHeader(String name, String value) {
+                        if (!"Cache-Control".equalsIgnoreCase(name)) {
+                            super.addHeader(name, value);
+                        }
+                    }
+                });
             }
         };
+    }
+
+    private static String cachePolicyFor(String path) {
+        if (path.startsWith("/VAADIN/build/") || path.startsWith("/VAADIN/static/")) {
+            return "public, max-age=31536000, immutable";
+        }
+        if (path.startsWith("/icons/") || path.startsWith("/images/")) {
+            return "public, max-age=31536000";
+        }
+        return null;
     }
 }

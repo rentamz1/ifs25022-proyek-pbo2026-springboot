@@ -11,6 +11,7 @@ node_modules/
 node/
 .vaadin/
 .pnpm-store/
+src/main/bundles/
 src/main/frontend/generated/
 src/main/frontend/index.html
 vite.generated.ts

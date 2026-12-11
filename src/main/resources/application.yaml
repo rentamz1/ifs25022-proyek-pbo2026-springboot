@@ -25,8 +25,8 @@ app:
   upload-dir: ${UPLOAD_DIR:uploads}
   openai:
     endpoint: ${OPENAI_ENDPOINT:https://delcom.org/api/v1}
-    key: ${OPENAI_KEY:your-api-key}
-    model: ${OPENAI_MODEL:your-model}
+    key: ${OPENAI_KEY:}
+    model: ${OPENAI_MODEL:}
 
 vaadin:
   launch-browser: false

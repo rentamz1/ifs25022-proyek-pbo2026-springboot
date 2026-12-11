@@ -71,6 +71,18 @@ class AiAdapterTest {
     }
 
     @Test
+    void reportsMissingAiConfigurationBeforeMakingRequest() {
+        for (OpenAiClient unconfigured : List.of(
+                new OpenAiClient(http, "http://ai.test", "", "m"),
+                new OpenAiClient(http, "http://ai.test", "k", "your-model"))) {
+            DomainException error = assertThrows(DomainException.class,
+                    () -> unconfigured.completeJson("s", "u"));
+            assertTrue(error.getMessage().contains("OPENAI_KEY"));
+        }
+        verifyNoInteractions(http);
+    }
+
+    @Test
     void stubs() {
         assertEquals("OLI_MESIN", new InMemoryServiceParserAiService().parse("x").getFirst().partCode());
         assertEquals("CVT", new InMemoryMechanicAdvisorAiService().diagnose(null, List.of(), "x")

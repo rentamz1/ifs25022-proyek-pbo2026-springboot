@@ -11,17 +11,25 @@ import java.util.Optional;
 import javax.sql.DataSource;
 import org.delcom.ifs25022springbootmotocareai.domain.repository.IRepository;
 
-/** Nama tabel dan kolom berasal dari konstanta di subclass; nilai selalu lewat parameter. */
+/**
+ * Nama tabel dan kolom berasal dari konstanta di subclass; nilai selalu lewat parameter.
+ * Teks SQL disusun sekali di constructor sehingga tidak ada query yang dirangkai saat dieksekusi.
+ */
 public abstract class JdbcRepository<T> implements IRepository<T, Integer> {
 
     private final DataSource dataSource;
     private final String table;
-    private final List<String> columns;
+    private final String insertSql;
+    private final String updateSql;
+    private final String selectAllSql;
 
     protected JdbcRepository(DataSource dataSource, String table, List<String> columns) {
         this.dataSource = dataSource;
         this.table = table;
-        this.columns = columns;
+        this.insertSql = "INSERT INTO " + table + " (" + String.join(", ", columns) + ") VALUES ("
+                + String.join(", ", Collections.nCopies(columns.size(), "?")) + ")";
+        this.updateSql = "UPDATE " + table + " SET " + String.join(" = ?, ", columns) + " = ? WHERE id = ?";
+        this.selectAllSql = "SELECT * FROM " + table + " ORDER BY id DESC";
     }
 
     protected abstract T map(ResultSet rs) throws SQLException;
@@ -36,14 +44,11 @@ public abstract class JdbcRepository<T> implements IRepository<T, Integer> {
         List<Object> params = new ArrayList<>(values(entity));
         if (idOf(entity) != 0) {
             params.add(idOf(entity));
-            execute("UPDATE " + table + " SET " + String.join(" = ?, ", columns) + " = ? WHERE id = ?",
-                    params);
+            execute(updateSql, params);
             return entity;
         }
-        String sql = "INSERT INTO " + table + " (" + String.join(", ", columns) + ") VALUES ("
-                + String.join(", ", Collections.nCopies(columns.size(), "?")) + ")";
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id"})) {
+             PreparedStatement statement = connection.prepareStatement(insertSql, new String[]{"id"})) {
             bind(statement, params);
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
@@ -62,7 +67,7 @@ public abstract class JdbcRepository<T> implements IRepository<T, Integer> {
 
     @Override
     public List<T> findAll() {
-        return query("SELECT * FROM " + table + " ORDER BY id DESC", List.of());
+        return query(selectAllSql, List.of());
     }
 
     @Override

@@ -17,6 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class OpenAiClient {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
+    /** Pagar kode Markdown di awal (```json) atau di akhir (```); alternatif dikelompokkan agar jangkar jelas. */
+    private static final String CODE_FENCE = "(?:^```[a-zA-Z]*)|(?:```$)";
 
     private final HttpClient http;
     private final String endpoint;
@@ -49,7 +51,7 @@ public class OpenAiClient {
             }
             String content = MAPPER.readTree(response.body())
                     .path("choices").path(0).path("message").path("content").asString("");
-            return MAPPER.readTree(content.strip().replaceAll("^```[a-zA-Z]*|```$", ""));
+            return MAPPER.readTree(content.strip().replaceAll(CODE_FENCE, ""));
         } catch (JacksonException | IllegalArgumentException e) {
             throw new DomainException("Respons atau konfigurasi AI tidak valid", e);
         } catch (IOException e) {

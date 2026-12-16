@@ -38,6 +38,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class AppConfig {
 
+    private static final String CACHE_CONTROL = "Cache-Control";
+
     @Bean
     public Clock clock() {
         return Clock.system(ZoneId.of("Asia/Jakarta"));
@@ -110,25 +112,25 @@ public class AppConfig {
 
     @Bean
     public ServiceRecordUseCase serviceRecordUseCase(IServiceRecordRepository records,
-            IMotorcycleRepository motorcycles, MotorcycleUseCase garage, Clock clock) {
+                                                     IMotorcycleRepository motorcycles, MotorcycleUseCase garage, Clock clock) {
         return new ServiceRecordUseCase(records, motorcycles, garage, clock);
     }
 
     @Bean
     public ReminderUseCase reminderUseCase(IServiceRecordRepository records, IMotorcycleRepository motorcycles,
-            INotificationRepository notifications, NotificationBroadcaster publisher, Clock clock) {
+                                           INotificationRepository notifications, NotificationBroadcaster publisher, Clock clock) {
         return new ReminderUseCase(records, motorcycles, notifications, publisher, clock);
     }
 
     @Bean
     public ServiceParserUseCase serviceParserUseCase(IServiceParserAiService ai, MotorcycleUseCase garage,
-            ServiceRecordUseCase services, Clock clock) {
+                                                     ServiceRecordUseCase services, Clock clock) {
         return new ServiceParserUseCase(ai, garage, services, clock);
     }
 
     @Bean
     public MechanicAdvisorUseCase mechanicAdvisorUseCase(IMechanicAdvisorAiService ai,
-            MotorcycleUseCase garage, ServiceRecordUseCase services) {
+                                                         MotorcycleUseCase garage, ServiceRecordUseCase services) {
         return new MechanicAdvisorUseCase(ai, garage, services);
     }
 
@@ -188,18 +190,18 @@ public class AppConfig {
                     chain.doFilter(request, response);
                     return;
                 }
-                response.setHeader("Cache-Control", cacheControl);
+                response.setHeader(CACHE_CONTROL, cacheControl);
                 chain.doFilter(request, new HttpServletResponseWrapper(response) {
                     @Override
                     public void setHeader(String name, String value) {
-                        if (!"Cache-Control".equalsIgnoreCase(name)) {
+                        if (!CACHE_CONTROL.equalsIgnoreCase(name)) {
                             super.setHeader(name, value);
                         }
                     }
 
                     @Override
                     public void addHeader(String name, String value) {
-                        if (!"Cache-Control".equalsIgnoreCase(name)) {
+                        if (!CACHE_CONTROL.equalsIgnoreCase(name)) {
                             super.addHeader(name, value);
                         }
                     }

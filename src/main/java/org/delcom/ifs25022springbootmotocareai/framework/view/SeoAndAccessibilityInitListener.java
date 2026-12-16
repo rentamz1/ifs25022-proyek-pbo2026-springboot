@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SeoAndAccessibilityInitListener implements VaadinServiceInitListener {
 
+    private static final System.Logger LOG = System.getLogger(SeoAndAccessibilityInitListener.class.getName());
     private static final String INLINE_STYLES = loadStyles();
     private static final List<String> PRELOAD_CHUNKS = loadPreloadChunks();
 
@@ -84,6 +85,7 @@ public class SeoAndAccessibilityInitListener implements VaadinServiceInitListene
                     .distinct()
                     .toList();
         } catch (IOException e) {
+            LOG.log(System.Logger.Level.WARNING, "Gagal memuat daftar chunk preload", e);
             return List.of();
         }
     }
